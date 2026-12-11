@@ -34,7 +34,15 @@ function setSource(src) {
   source = src;
   document.querySelectorAll('[data-src]').forEach((b) => b.setAttribute('aria-checked', b.dataset.src === src));
   setPatternOn(src !== 'off');
+  const mb = $('m-seqoff'); // the phone's seq on/off button in the transport
+  if (mb) { mb.setAttribute('aria-pressed', src === 'off'); mb.classList.toggle('on', src === 'off'); $('m-seqoff-t').textContent = src === 'off' ? 'seq\noff' : 'seq\non'; }
 }
+// phone: seq on/off. Off keeps time but plays no pattern, so only MIDI notes play; on goes back to what was playing
+let mSeqBack = 'perform';
+$('m-seqoff')?.addEventListener('click', () => {
+  if (source === 'off') setSource(mSeqBack); else { mSeqBack = source; setSource('off'); }
+  setDirty(true);
+});
 document.querySelectorAll('[data-src]').forEach((b) => b.addEventListener('click', () => setSource(b.dataset.src)));
 function setPatternOn(on) {
   patternOn = on;

@@ -150,7 +150,7 @@ body { padding: max(6px, env(safe-area-inset-top, 0px)) max(6px, env(safe-area-i
 .m-pagename { white-space: nowrap; font-family: var(--display); font-size: 1.5rem; font-weight: 400; letter-spacing: .14em; text-transform: uppercase; color: var(--ink); }
 
 /* play, rec, rec loop */
-.m-trans { padding: 8px 0; display: grid; grid-template-columns: 1.3fr 1fr 1fr; gap: 8px; align-items: stretch; }
+.m-trans { padding: 8px 0; display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr) minmax(0, 1.2fr) minmax(0, .7fr); gap: 8px; align-items: stretch; }
 .m > .m-card.m-trans { border-bottom: var(--rule); }
 .m-play { display: flex; align-items: center; justify-content: center; gap: 10px; min-height: 46px; background: var(--ink) !important;
   color: var(--panel) !important; font-weight: 400; text-transform: uppercase; }
@@ -167,6 +167,7 @@ body { padding: max(6px, env(safe-area-inset-top, 0px)) max(6px, env(safe-area-i
 .m .m-rec:disabled { opacity: .35; }
 .m .m-loop { -webkit-touch-callout: none; }
 .m .m-loop span { white-space: nowrap; }
+.m .m-seqoff span { white-space: pre; line-height: 1.15; text-align: center; }
 .m .m-loop svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
 
 /* the pages sit side by side; a page button jumps to one (they don't swipe). Each page is one screen, no scrolling */
