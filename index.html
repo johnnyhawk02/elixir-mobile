@@ -998,7 +998,7 @@ body { padding: max(6px, env(safe-area-inset-top, 0px)) max(6px, env(safe-area-i
 .m-pagename { white-space: nowrap; font-family: var(--display); font-size: 1.5rem; font-weight: 400; letter-spacing: .14em; text-transform: uppercase; color: var(--ink); }
 
 /* play, rec, rec loop */
-.m-trans { padding: 8px 0; display: grid; grid-template-columns: 1.3fr 1fr 1fr; gap: 8px; align-items: stretch; }
+.m-trans { padding: 8px 0; display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr) minmax(0, 1.2fr) minmax(0, .7fr); gap: 8px; align-items: stretch; }
 .m > .m-card.m-trans { border-bottom: var(--rule); }
 .m-play { display: flex; align-items: center; justify-content: center; gap: 10px; min-height: 46px; background: var(--ink) !important;
   color: var(--panel) !important; font-weight: 400; text-transform: uppercase; }
@@ -1015,6 +1015,7 @@ body { padding: max(6px, env(safe-area-inset-top, 0px)) max(6px, env(safe-area-i
 .m .m-rec:disabled { opacity: .35; }
 .m .m-loop { -webkit-touch-callout: none; }
 .m .m-loop span { white-space: nowrap; }
+.m .m-seqoff span { white-space: pre; line-height: 1.15; text-align: center; }
 .m .m-loop svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
 
 /* the pages sit side by side; a page button jumps to one (they don't swipe). Each page is one screen, no scrolling */
@@ -1295,7 +1296,7 @@ body { padding: max(6px, env(safe-area-inset-top, 0px)) max(6px, env(safe-area-i
 
 <main class="m" id="m">
   <header class="m-top">
-    <b class="m-title" id="m-title">elixir<small class="m-ver">v131</small></b>
+    <b class="m-title" id="m-title">elixir<small class="m-ver">v51</small></b>
     <button class="m-toggle m-setbtn m-userbtn" id="m-user-open" type="button" aria-label="User settings"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg></button>
     <button class="m-toggle m-setbtn" id="m-set-open" type="button" aria-label="Settings"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/></svg></button>
     <button class="m-toggle m-setbtn m-helpbtn" id="m-help-open" type="button" aria-label="Help me!"><span class="m-help-long">help me!</span><span class="m-help-short" aria-hidden="true">?</span></button>
@@ -1305,6 +1306,8 @@ body { padding: max(6px, env(safe-area-inset-top, 0px)) max(6px, env(safe-area-i
     <button class="m-play" id="m-play" type="button" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="i-play" d="M7 4.5v15l13-7.5z"/><rect class="i-stop" x="5.5" y="5.5" width="13" height="13" rx="2"/></svg><span>play</span></button>
     <button class="m-rec" id="m-rec" type="button" aria-pressed="false" aria-label="Record"><i></i><span id="m-rec-t">rec</span></button>
     <button class="m-rec m-loop" id="m-loop" type="button" aria-pressed="false" aria-label="Record a loop"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7h9a4 4 0 0 1 0 8h-1"/><path d="M17 17H8a4 4 0 0 1 0-8h1"/><path d="M14 4l3 3-3 3"/><path d="M10 20l-3-3 3-3"/></svg><span id="m-loop-t">loop</span></button>
+    <button class="m-rec m-seqoff" id="m-seqoff" type="button" aria-pressed="false" aria-label="Sequencer off: only MIDI in plays"><span id="m-seqoff-t">seq
+on</span></button>
   </section>
 
   <div class="m-pages" id="m-pages">
@@ -1380,7 +1383,7 @@ body { padding: max(6px, env(safe-area-inset-top, 0px)) max(6px, env(safe-area-i
         <button class="m-btn" id="m-pexport" type="button" title="Saves your presets, the built-in ones you saved over and every starred one, to a file">export presets</button>
         <button class="m-btn m-install" id="m-install" type="button" hidden>install app</button>
       </div>
-      <footer class="m-foot">Erica Synths LXR-02 port, GPL-3.0, unofficial<br><a href="help.html">Help</a> · <a href="https://github.com/johnnyhawk02/elixir-mobile">Source</a> · v131, 29 Oct, 17:05</footer>
+      <footer class="m-foot">Erica Synths LXR-02 port, GPL-3.0, unofficial<br><a href="help.html">Help</a> · <a href="https://github.com/johnnyhawk02/elixir-mobile">Source</a> · v51, 11 Dec, 06:38</footer>
     </section>
   </div>
   </div>
@@ -6703,7 +6706,15 @@ function setSource(src) {
   source = src;
   document.querySelectorAll('[data-src]').forEach((b) => b.setAttribute('aria-checked', b.dataset.src === src));
   setPatternOn(src !== 'off');
+  const mb = $('m-seqoff'); // the phone's seq on/off button in the transport
+  if (mb) { mb.setAttribute('aria-pressed', src === 'off'); mb.classList.toggle('on', src === 'off'); $('m-seqoff-t').textContent = src === 'off' ? 'seq\noff' : 'seq\non'; }
 }
+// phone: seq on/off. Off keeps time but plays no pattern, so only MIDI notes play; on goes back to what was playing
+let mSeqBack = 'perform';
+$('m-seqoff')?.addEventListener('click', () => {
+  if (source === 'off') setSource(mSeqBack); else { mSeqBack = source; setSource('off'); }
+  setDirty(true);
+});
 document.querySelectorAll('[data-src]').forEach((b) => b.addEventListener('click', () => setSource(b.dataset.src)));
 function setPatternOn(on) {
   patternOn = on;
@@ -9347,7 +9358,8 @@ const HELP = [
 <li><b>on</b> turns it on and off. A fader with a sequencer running has its name inverted. Presets keep them.</li>
 <li>The steps follow the groove and its depth, landing with the swung hits; switch that off in the person button's <b>seq</b> tab.</li></ul>`],
   ['rec', 'recording', `<ul><li><b>rec</b> starts recording (and playing); press it again to stop, and the WAV downloads.</li>
-<li><b>loop</b> records an exact loop from the next bar and downloads it, ready to loop in any other app. Hold it to choose 1, 2, 4, 8, 16, 32, 64 or 128 bars.</li></ul>`],
+<li><b>loop</b> records an exact loop from the next bar and downloads it, ready to loop in any other app. Hold it to choose 1, 2, 4, 8, 16, 32, 64 or 128 bars.</li>
+<li><b>seq on</b> / <b>seq off</b>: off stops the pattern (the clock and fader sequencers keep going), so only MIDI notes from a keyboard or pads play the drums. Any channel, General MIDI drum notes (36 drum 1, 38 snare, 42 closed hat, 46 open hat and so on); velocity sets the level. Needs Chrome.</li></ul>`],
   ['more', 'more', `<ul><li>Hold a randomise button to open the randomisers' settings, the ranges and chances each one uses.</li>
 <li>The person button: your settings. Its <b>midi</b> tab says which MIDI CC moves each perf fader, with presets (cc1 to cc12, cc13 to cc24) and your own.</li>
 <li>The gear: settings, including the <b>rush</b> graph of how the rush builds (drag its squares).</li>
